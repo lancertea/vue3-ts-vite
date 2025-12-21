@@ -13,10 +13,20 @@ export default defineConfig({
     vue(),
     vueDevTools(),
     AutoImport({
-      resolvers: [ElementPlusResolver()],
+      resolvers: [
+        ElementPlusResolver({
+          // 按需导入样式
+          importStyle: 'sass', // 或者 'css'，推荐 'sass' 可以自定义主题
+        }),
+      ],
     }),
     Components({
-      resolvers: [ElementPlusResolver()],
+      resolvers: [
+        ElementPlusResolver({
+          // 按需导入样式
+          importStyle: 'sass', // 或者 'css'，推荐 'sass' 可以自定义主题
+        }),
+      ],
     }),
   ],
   resolve: {
