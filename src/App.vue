@@ -1,15 +1,12 @@
 <template>
-  <h1>You did it!</h1>
-  <h2>{{ store.state.name }}</h2>
-  <el-button>Click me</el-button>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <div class="app">
+    <router-view></router-view>
+  </div>
 </template>
-<script setup lang="ts">
-import { useStore } from 'vuex'
-const store = useStore()
-</script>
+<script setup lang="ts"></script>
 
-<style scoped></style>
+<style scoped lang="scss">
+.app {
+  height: 100%;
+}
+</style>
