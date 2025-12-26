@@ -1,15 +1,14 @@
 import type { Module } from 'vuex'
 
-// import {
-//   accountLoginRequest,
-//   requestUserInfoById,
-//   requestUserMenusByRoleId,
-// } from '@/service/login/login'
+import {
+  accountLoginRequest,
+  requestUserInfoById,
+  requestUserMenusByRoleId,
+} from '@/service/login/login'
 import localCache from '@/utils/cache'
 import type { IAccount } from '@/service/login/type'
 import type { ILoginState } from './types'
 import type { IRootState } from '../types'
-import { userMenus } from './test'
 import router from '@/router'
 
 const loginModule: Module<ILoginState, IRootState> = {
@@ -36,26 +35,25 @@ const loginModule: Module<ILoginState, IRootState> = {
   actions: {
     async accountLoginAction({ commit }, payload: IAccount) {
       // 1.实现登录逻辑
-      //   const loginResult = await accountLoginRequest(payload);
-      //   const { id, token } = loginResult.data;
-      const { token } = { token: 'abcd' } // 测试数据
+      const loginResult = await accountLoginRequest(payload)
+      const { type, data, message } = loginResult
+      if (type === 'error') {
+        ElMessage.error(message)
+        return
+      }
+      const { id, token } = data
       commit('changeToken', token)
       localCache.setCache('token', token)
 
       // 2.请求用户信息
-      //   const userInfoResult = await requestUserInfoById(id);
-      //   const userInfo = userInfoResult.data;
-      const userInfo = {
-        id: 123,
-        name: 'lancer',
-        role: { id: 1, name: 'admin' },
-      } // 测试数据
+      const userInfoResult = await requestUserInfoById(id)
+      const userInfo = userInfoResult?.data
       commit('changeUserInfo', userInfo)
       localCache.setCache('userInfo', userInfo)
 
       // 3.请求用户菜单
-      //   const userMenusResult = await requestUserMenusByRoleId(userInfo.role.id);
-      //   const userMenus = userMenusResult.data;
+      const userMenusResult = await requestUserMenusByRoleId(userInfo.role.id)
+      const userMenus = userMenusResult.data
 
       commit('changeUserMenus', userMenus)
       localCache.setCache('userMenus', userMenus)

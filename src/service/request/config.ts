@@ -17,7 +17,8 @@ let BASE_URL = ''
 const TIME_OUT = 10000
 
 if (import.meta.env.MODE === 'development') {
-  BASE_URL = 'http://123.207.32.32:8000/'
+  // 开发环境使用 mock 数据，mock 接口前缀为 /api
+  BASE_URL = '/api'
 } else if (import.meta.env.MODE === 'production') {
   BASE_URL = 'http://coderwhy.org/prod'
 } else {

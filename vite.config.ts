@@ -6,6 +6,7 @@ import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
+import { viteMockServe } from 'vite-plugin-mock'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -27,6 +28,11 @@ export default defineConfig({
           importStyle: 'sass', // 或者 'css'，推荐 'sass' 可以自定义主题
         }),
       ],
+    }),
+    // 仅在开发环境启用 mock
+    viteMockServe({
+      mockPath: 'mock',
+      enable: true, // 开发环境默认启用
     }),
   ],
   resolve: {

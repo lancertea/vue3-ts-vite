@@ -10,6 +10,7 @@ export interface ILoginResult {
 }
 
 export interface IDataType<T = any> {
-  code: number
+  type: string
+  message: string
   data: T
 }
