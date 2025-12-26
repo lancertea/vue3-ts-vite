@@ -18,13 +18,17 @@
           <!-- 二级菜单的可以展开的标题 -->
           <el-sub-menu :index="item.id + ''">
             <template #title>
-              <!-- <i v-if="item.icon" :class="item.icon"></i> -->
+              <el-icon v-if="item.icon">
+                <component :is="getIconComponent(item.icon)" />
+              </el-icon>
               <span>{{ item.name }}</span>
             </template>
             <!-- 遍历里面的item -->
             <template v-for="subitem in item.children" :key="subitem.id">
               <el-menu-item :index="subitem.id + ''">
-                <!-- <i v-if="subitem.icon" :class="subitem.icon"></i> -->
+                <el-icon v-if="subitem.icon">
+                  <component :is="getIconComponent(subitem.icon)" />
+                </el-icon>
                 <span>{{ subitem.name }}</span>
               </el-menu-item>
             </template>
@@ -33,7 +37,9 @@
         <!-- 一级菜单 -->
         <template v-else-if="item.type === 2">
           <el-menu-item :index="item.id + ''">
-            <!-- <i v-if="item.icon" :class="item.icon"></i> -->
+            <el-icon v-if="item.icon">
+              <component :is="getIconComponent(item.icon)" />
+            </el-icon>
             <span>{{ item.name }}</span>
           </el-menu-item>
         </template>
@@ -42,10 +48,12 @@
   </div>
 </template>
 <script lang="ts">
-import { defineComponent, computed } from "vue";
-import { useStore } from "@/store";
+import { defineComponent, computed } from 'vue'
+import { useStore } from '@/store'
+import { getIconComponent } from '@/utils/icon-map'
+
 export default defineComponent({
-  name: "NavMenu",
+  name: 'NavMenu',
   props: {
     collapse: {
       type: Boolean,
@@ -53,13 +61,14 @@ export default defineComponent({
     },
   },
   setup() {
-    const store = useStore();
-    const userMenus = computed(() => store.state.login.userMenus);
+    const store = useStore()
+    const userMenus = computed(() => store.state.login.userMenus)
     return {
       userMenus,
-    };
+      getIconComponent,
+    }
   },
-});
+})
 </script>
 <style scoped lang="scss">
 .nav-menu {
