@@ -10,7 +10,7 @@ import type { IAccount } from '@/service/login/type'
 import type { ILoginState } from './types'
 import type { IRootState } from '../types'
 import router from '@/router'
-
+import mapMenuToRoutes from '@/utils/map-menu'
 const loginModule: Module<ILoginState, IRootState> = {
   namespaced: true,
   state() {
@@ -30,6 +30,12 @@ const loginModule: Module<ILoginState, IRootState> = {
     },
     changeUserMenus(state, userMenus: any) {
       state.userMenus = userMenus
+
+      // 2.根据菜单去匹配正确的routes
+      const routes = mapMenuToRoutes(userMenus)
+      routes.forEach((route) => {
+        router.addRoute('main', route)
+      })
     },
   },
   actions: {

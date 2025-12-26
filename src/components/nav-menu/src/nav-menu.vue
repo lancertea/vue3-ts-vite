@@ -25,7 +25,7 @@
             </template>
             <!-- 遍历里面的item -->
             <template v-for="subitem in item.children" :key="subitem.id">
-              <el-menu-item :index="subitem.id + ''">
+              <el-menu-item :index="subitem.id + ''" @click="handleMenuClick(subitem)">
                 <el-icon v-if="subitem.icon">
                   <component :is="getIconComponent(subitem.icon)" />
                 </el-icon>
@@ -51,6 +51,7 @@
 import { defineComponent, computed } from 'vue'
 import { useStore } from '@/store'
 import { getIconComponent } from '@/utils/icon-map'
+import { useRouter } from 'vue-router'
 
 export default defineComponent({
   name: 'NavMenu',
@@ -62,10 +63,17 @@ export default defineComponent({
   },
   setup() {
     const store = useStore()
+    const router = useRouter()
     const userMenus = computed(() => store.state.login.userMenus)
+    const handleMenuClick = (item: any) => {
+      router.push({
+        path: item.url ?? '/not-found',
+      })
+    }
     return {
       userMenus,
       getIconComponent,
+      handleMenuClick,
     }
   },
 })

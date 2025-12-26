@@ -10,4 +10,5 @@ app.use(router)
 app.use(store)
 setupStore()
 app.mount('#app')
-console.log(import.meta.env.VITE_BASE_URL)
+
+// console.log(import.meta.env.VITE_BASE_URL)
