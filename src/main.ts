@@ -6,9 +6,9 @@ import { setupStore } from './store'
 import 'normalize.css'
 
 const app = createApp(App)
-app.use(router)
 app.use(store)
 setupStore()
+app.use(router)
 app.mount('#app')
 
 // console.log(import.meta.env.VITE_BASE_URL)
