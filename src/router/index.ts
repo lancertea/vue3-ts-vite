@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import localCache from '@/utils/cache'
+import { firstMenu } from '@/utils/map-menu'
 const routes = [
   {
     path: '/',
@@ -35,11 +36,9 @@ router.beforeEach((to) => {
     }
   }
 
-  // if (to.path.indexOf("/main") !== -1) {
-  //   if (to.name === "notFound") {
-  //     to.name = "user";
-  //   }
-  // }
+  if (to.path === '/main') {
+    return firstMenu.url
+  }
 })
 
 export default router

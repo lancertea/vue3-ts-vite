@@ -10,7 +10,7 @@ import type { IAccount } from '@/service/login/type'
 import type { ILoginState } from './types'
 import type { IRootState } from '../types'
 import router from '@/router'
-import mapMenuToRoutes from '@/utils/map-menu'
+import { mapMenuToRoutes } from '@/utils/map-menu'
 const loginModule: Module<ILoginState, IRootState> = {
   namespaced: true,
   state() {

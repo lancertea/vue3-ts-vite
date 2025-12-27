@@ -5,7 +5,7 @@
       <span v-if="!collapse" class="title">Vue3+TS</span>
     </div>
     <el-menu
-      default-active="2"
+      :default-active="defaultActive"
       class="el-menu-vertical"
       :collapse="collapse"
       background-color="#0c2135"
@@ -52,7 +52,7 @@ import { defineComponent, computed } from 'vue'
 import { useStore } from '@/store'
 import { getIconComponent } from '@/utils/icon-map'
 import { useRouter } from 'vue-router'
-
+import { pathMapToMenu } from '@/utils/map-menu'
 export default defineComponent({
   name: 'NavMenu',
   props: {
@@ -65,6 +65,9 @@ export default defineComponent({
     const store = useStore()
     const router = useRouter()
     const userMenus = computed(() => store.state.login.userMenus)
+    const defaultActive = computed(() => {
+      return pathMapToMenu(userMenus.value, router.currentRoute.value.path)?.id + ''
+    })
     const handleMenuClick = (item: any) => {
       router.push({
         path: item.url ?? '/not-found',
@@ -72,6 +75,7 @@ export default defineComponent({
     }
     return {
       userMenus,
+      defaultActive,
       getIconComponent,
       handleMenuClick,
     }

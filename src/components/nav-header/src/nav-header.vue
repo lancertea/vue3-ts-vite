@@ -5,30 +5,42 @@
       <Fold v-else />
     </el-icon>
     <div class="content">
-      <div>面包屑</div>
+      <hy-breadcrumb :breadcrumbs="breadcrumbs" />
       <user-info />
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, ref } from 'vue'
+import { defineComponent, ref, computed } from 'vue'
 import { Fold, Expand } from '@element-plus/icons-vue'
 import UserInfo from './user-info.vue'
+import HyBreadcrumb from '@/base-ui/breadcurmb'
+import { pathMapBreadcrumbs } from '@/utils/map-menu'
+import { useStore } from '@/store'
+import { useRouter } from 'vue-router'
 export default defineComponent({
   name: 'NavHeader',
-  components: { Fold, Expand, UserInfo },
+  components: { Fold, Expand, UserInfo, HyBreadcrumb },
   emits: ['foldChange'],
   setup(_, { emit }) {
     const isFold = ref(false)
+    const store = useStore()
+    const router = useRouter()
+
     const handleFoldClick = () => {
       isFold.value = !isFold.value
       emit('foldChange', isFold.value)
     }
 
+    const breadcrumbs = computed(() => {
+      return pathMapBreadcrumbs(store.state.login.userMenus, router.currentRoute.value.path)
+    })
+
     return {
       isFold,
       handleFoldClick,
+      breadcrumbs,
     }
   },
 })
