@@ -1,5 +1,8 @@
 <template>
   <div class="hy-form">
+    <div class="header">
+      <slot name="header"></slot>
+    </div>
     <el-form :label-width="labelWidth">
       <el-row>
         <template v-for="item in formItems" :key="item.label">
@@ -10,6 +13,7 @@
                   :placeholder="item.placeholder"
                   v-bind="item.otherOptions"
                   :show-password="item.type === 'password'"
+                  v-model="formData[`${item.field}`]"
                 />
               </template>
               <template v-else-if="item.type === 'select'">
@@ -17,6 +21,7 @@
                   :placeholder="item.placeholder"
                   v-bind="item.otherOptions"
                   style="width: 100%"
+                  v-model="formData[`${item.field}`]"
                 >
                   <el-option
                     v-for="option in item.options"
@@ -27,22 +32,33 @@
                 </el-select>
               </template>
               <template v-else-if="item.type === 'datepicker'">
-                <el-date-picker style="width: 100%" v-bind="item.otherOptions"></el-date-picker>
+                <el-date-picker
+                  style="width: 100%"
+                  v-bind="item.otherOptions"
+                  v-model="formData[`${item.field}`]"
+                ></el-date-picker>
               </template>
             </el-form-item>
           </el-col>
         </template>
       </el-row>
     </el-form>
+    <div class="footer">
+      <slot name="footer"></slot>
+    </div>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType } from 'vue'
+import { defineComponent, type PropType, ref, watch, nextTick } from 'vue'
 import type { IFormItem } from '../types'
 
 export default defineComponent({
   props: {
+    modelValue: {
+      type: Object,
+      default: () => ({}),
+    },
     formItems: {
       type: Array as PropType<IFormItem[]>,
       default: () => [],
@@ -66,8 +82,38 @@ export default defineComponent({
       }),
     },
   },
-  setup() {
-    return {}
+  emits: ['update:modelValue'],
+  setup(props, { emit }) {
+    const formData = ref({ ...props.modelValue })
+    let isUpdatingFromProps = false
+
+    // 监听 formData 的变化，同步到父组件
+    watch(
+      () => formData.value,
+      (newVal) => {
+        if (!isUpdatingFromProps) {
+          emit('update:modelValue', newVal)
+        }
+      },
+      { deep: true },
+    )
+
+    // 监听 props.modelValue 的变化，同步到 formData（处理外部更新）
+    watch(
+      () => props.modelValue,
+      async (newVal) => {
+        isUpdatingFromProps = true
+        formData.value = { ...newVal }
+        // 使用 nextTick 确保更新完成后再重置标志
+        await nextTick()
+        isUpdatingFromProps = false
+      },
+      { deep: true },
+    )
+
+    return {
+      formData,
+    }
   },
 })
 </script>
