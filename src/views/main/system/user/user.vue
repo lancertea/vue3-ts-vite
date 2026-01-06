@@ -10,10 +10,10 @@
           }}</el-button>
         </template>
         <template #createAt="scope">
-          <strong>{{ scope.row.createAt }}</strong>
+          <strong>{{ $filters.formatTime(scope.row.createAt) }}</strong>
         </template>
         <template #updateAt="scope">
-          <strong>{{ scope.row.updateAt }}</strong>
+          <strong>{{ $filters.formatTime(scope.row.updateAt) }}</strong>
         </template>
       </hy-table>
     </div>
