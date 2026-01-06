@@ -1,6 +1,6 @@
 import hyRequest from '../index.ts'
 
-import type { IAccount, IDataType, ILoginResult } from './type'
+import type { IAccount, IDataType, ILoginResult } from './types.ts'
 
 enum LoginAPI {
   AccountLogin = '/login',

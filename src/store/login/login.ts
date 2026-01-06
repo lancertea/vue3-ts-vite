@@ -6,7 +6,7 @@ import {
   requestUserMenusByRoleId,
 } from '@/service/login/login'
 import localCache from '@/utils/cache'
-import type { IAccount } from '@/service/login/type'
+import type { IAccount } from '@/service/login/types'
 import type { ILoginState } from './types'
 import type { IRootState } from '../types'
 import router from '@/router'

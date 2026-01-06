@@ -47,6 +47,44 @@ export default [
       return resultSuccess(createUserMenus())
     },
   },
+  // user list (page list data)
+  {
+    url: '/api/user/list',
+    timeout: 1000,
+    method: 'post',
+    response: ({ body }) => {
+      const { offset = 0, size = 10, name, cellphone, realname, enable } = body || {}
+      const allUsers = createUserPageList()
+
+      // 过滤数据
+      let filteredUsers = allUsers
+      if (name) {
+        filteredUsers = filteredUsers.filter((user) => user.name.includes(name))
+      }
+      if (cellphone) {
+        filteredUsers = filteredUsers.filter((user) =>
+          String(user.cellphone).includes(String(cellphone)),
+        )
+      }
+      if (realname) {
+        filteredUsers = filteredUsers.filter((user) => user.realname.includes(realname))
+      }
+      if (enable !== undefined && enable !== null && enable !== '') {
+        filteredUsers = filteredUsers.filter((user) => user.enable === enable)
+      }
+
+      // 分页
+      const totalCount = filteredUsers.length
+      const start = offset
+      const end = offset + size
+      const list = filteredUsers.slice(start, end)
+
+      return resultSuccess({
+        list,
+        totalCount,
+      })
+    },
+  },
   // todo ...
 ] as any
 
@@ -92,6 +130,176 @@ function createUserInfo() {
       leader: 'lancer-m',
     },
   }
+}
+
+function createUserPageList() {
+  return [
+    {
+      id: 1,
+      name: 'lancer',
+      realname: 'lancer-m',
+      cellphone: 18812345678,
+      enable: 1,
+      departmentId: 1,
+      roleId: 1,
+      createAt: '2021-01-02T10:20:26.000Z',
+      updateAt: '2021-01-03T04:50:13.000Z',
+    },
+    {
+      id: 2,
+      name: 'liujun',
+      realname: 'liujun-m',
+      cellphone: 18812345679,
+      enable: 1,
+      departmentId: 2,
+      roleId: 2,
+      createAt: '2021-01-02T10:20:26.000Z',
+      updateAt: '2021-01-03T04:50:13.000Z',
+    },
+    {
+      id: 3,
+      name: 'lucy',
+      realname: 'lucy',
+      cellphone: 15566668888,
+      enable: 1,
+      departmentId: 2,
+      roleId: 3,
+      createAt: '2021-05-02T07:24:12.000Z',
+      updateAt: '2021-05-02T07:26:20.000Z',
+    },
+    {
+      id: 4,
+      name: 'tom',
+      realname: 'tom-smith',
+      cellphone: 13912345678,
+      enable: 1,
+      departmentId: 1,
+      roleId: 2,
+      createAt: '2021-02-15T08:30:00.000Z',
+      updateAt: '2021-02-16T09:15:30.000Z',
+    },
+    {
+      id: 5,
+      name: 'alice',
+      realname: 'alice-wang',
+      cellphone: 18612345678,
+      enable: 0,
+      departmentId: 3,
+      roleId: 3,
+      createAt: '2021-03-10T11:20:15.000Z',
+      updateAt: '2021-03-12T14:45:20.000Z',
+    },
+    {
+      id: 6,
+      name: 'lily',
+      realname: 'lily',
+      cellphone: 13355556666,
+      enable: 1,
+      departmentId: 2,
+      roleId: 3,
+      createAt: '2021-05-02T07:24:12.000Z',
+      updateAt: '2021-05-02T07:26:20.000Z',
+    },
+    {
+      id: 7,
+      name: 'bob',
+      realname: 'bob-johnson',
+      cellphone: 15912345678,
+      enable: 1,
+      departmentId: 1,
+      roleId: 1,
+      createAt: '2021-04-01T09:00:00.000Z',
+      updateAt: '2021-04-02T10:30:00.000Z',
+    },
+    {
+      id: 8,
+      name: 'david',
+      realname: 'david-lee',
+      cellphone: 13712345678,
+      enable: 1,
+      departmentId: 3,
+      roleId: 2,
+      createAt: '2021-05-10T12:15:30.000Z',
+      updateAt: '2021-05-11T13:20:45.000Z',
+    },
+    {
+      id: 9,
+      name: 'emma',
+      realname: 'emma-brown',
+      cellphone: 13812345678,
+      enable: 0,
+      departmentId: 2,
+      roleId: 3,
+      createAt: '2021-06-01T14:30:00.000Z',
+      updateAt: '2021-06-02T15:45:00.000Z',
+    },
+    {
+      id: 10,
+      name: 'frank',
+      realname: 'frank-wilson',
+      cellphone: 15012345678,
+      enable: 1,
+      departmentId: 1,
+      roleId: 2,
+      createAt: '2021-06-15T16:00:00.000Z',
+      updateAt: '2021-06-16T17:15:30.000Z',
+    },
+    {
+      id: 11,
+      name: 'grace',
+      realname: 'grace-taylor',
+      cellphone: 15112345678,
+      enable: 1,
+      departmentId: 3,
+      roleId: 3,
+      createAt: '2021-07-01T08:20:15.000Z',
+      updateAt: '2021-07-02T09:30:45.000Z',
+    },
+    {
+      id: 12,
+      name: 'henry',
+      realname: 'henry-martinez',
+      cellphone: 15212345678,
+      enable: 1,
+      departmentId: 2,
+      roleId: 1,
+      createAt: '2021-07-10T10:45:00.000Z',
+      updateAt: '2021-07-11T11:50:30.000Z',
+    },
+    {
+      id: 13,
+      name: 'ivy',
+      realname: 'ivy-anderson',
+      cellphone: 15312345678,
+      enable: 0,
+      departmentId: 1,
+      roleId: 3,
+      createAt: '2021-08-01T12:00:00.000Z',
+      updateAt: '2021-08-02T13:15:00.000Z',
+    },
+    {
+      id: 14,
+      name: 'jack',
+      realname: 'jack-thomas',
+      cellphone: 15412345678,
+      enable: 1,
+      departmentId: 3,
+      roleId: 2,
+      createAt: '2021-08-15T14:30:30.000Z',
+      updateAt: '2021-08-16T15:45:15.000Z',
+    },
+    {
+      id: 15,
+      name: 'kate',
+      realname: 'kate-jackson',
+      cellphone: 15612345678,
+      enable: 1,
+      departmentId: 2,
+      roleId: 3,
+      createAt: '2021-09-01T16:00:00.000Z',
+      updateAt: '2021-09-02T17:20:30.000Z',
+    },
+  ]
 }
 
 function createUserMenus() {
