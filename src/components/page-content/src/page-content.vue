@@ -12,10 +12,10 @@
         }}</el-button>
       </template>
       <template #createAt="scope">
-        <strong>{{ $filters.formatTime(scope.row.createAt) }}</strong>
+        <strong>{{ formatUtcString(scope.row.createAt) }}</strong>
       </template>
       <template #updateAt="scope">
-        <strong>{{ $filters.formatTime(scope.row.updateAt) }}</strong>
+        <strong>{{ formatUtcString(scope.row.updateAt) }}</strong>
       </template>
       <template #handler>
         <div class="handle-btns">
@@ -33,6 +33,7 @@ import type { PropType } from 'vue'
 import { useStore } from '@/store'
 import HyTable from '@/base-ui/table'
 import type { IContentTableConfig } from '../types'
+import { formatUtcString } from '@/utils/date-format'
 
 export default defineComponent({
   name: 'pageContent',
@@ -62,6 +63,7 @@ export default defineComponent({
 
     return {
       dataList,
+      formatUtcString,
     }
   },
 })

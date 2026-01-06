@@ -85,6 +85,36 @@ export default [
       })
     },
   },
+  // role list (page list data)
+  {
+    url: '/api/role/list',
+    timeout: 1000,
+    method: 'post',
+    response: ({ body }) => {
+      const { offset = 0, size = 10, name, intro } = body || {}
+      const allRoles = createRolePageList()
+
+      // 过滤数据
+      let filteredRoles = allRoles
+      if (name) {
+        filteredRoles = filteredRoles.filter((role) => role.name.includes(name))
+      }
+      if (intro) {
+        filteredRoles = filteredRoles.filter((role) => role.intro.includes(intro))
+      }
+
+      // 分页
+      const totalCount = filteredRoles.length
+      const start = offset
+      const end = offset + size
+      const list = filteredRoles.slice(start, end)
+
+      return resultSuccess({
+        list,
+        totalCount,
+      })
+    },
+  },
   // todo ...
 ] as any
 
@@ -298,6 +328,116 @@ function createUserPageList() {
       roleId: 3,
       createAt: '2021-09-01T16:00:00.000Z',
       updateAt: '2021-09-02T17:20:30.000Z',
+    },
+  ]
+}
+
+function createRolePageList() {
+  return [
+    {
+      id: 1,
+      name: '超级管理员',
+      intro: '所有权限',
+      createAt: '2021-01-02T10:01:52.000Z',
+      updateAt: '2021-01-02T10:01:52.000Z',
+    },
+    {
+      id: 2,
+      name: '运营',
+      intro: '负责日常运营工作',
+      createAt: '2021-01-03T08:15:20.000Z',
+      updateAt: '2021-01-05T14:30:10.000Z',
+    },
+    {
+      id: 3,
+      name: '人事',
+      intro: '负责人事管理工作',
+      createAt: '2021-01-04T09:20:30.000Z',
+      updateAt: '2021-01-06T16:45:25.000Z',
+    },
+    {
+      id: 4,
+      name: '财务',
+      intro: '负责财务相关工作',
+      createAt: '2021-01-05T10:30:40.000Z',
+      updateAt: '2021-01-07T11:20:15.000Z',
+    },
+    {
+      id: 5,
+      name: '技术',
+      intro: '负责技术开发工作',
+      createAt: '2021-01-06T11:40:50.000Z',
+      updateAt: '2021-01-08T13:10:30.000Z',
+    },
+    {
+      id: 6,
+      name: '销售',
+      intro: '负责销售业务工作',
+      createAt: '2021-01-07T12:50:00.000Z',
+      updateAt: '2021-01-09T15:30:45.000Z',
+    },
+    {
+      id: 7,
+      name: '客服',
+      intro: '负责客户服务工作',
+      createAt: '2021-01-08T13:00:10.000Z',
+      updateAt: '2021-01-10T09:15:20.000Z',
+    },
+    {
+      id: 8,
+      name: '市场',
+      intro: '负责市场推广工作',
+      createAt: '2021-01-09T14:10:20.000Z',
+      updateAt: '2021-01-11T10:25:35.000Z',
+    },
+    {
+      id: 9,
+      name: '产品',
+      intro: '负责产品设计工作',
+      createAt: '2021-01-10T15:20:30.000Z',
+      updateAt: '2021-01-12T11:40:50.000Z',
+    },
+    {
+      id: 10,
+      name: '测试',
+      intro: '负责测试工作',
+      createAt: '2021-01-11T16:30:40.000Z',
+      updateAt: '2021-01-13T12:50:00.000Z',
+    },
+    {
+      id: 11,
+      name: '运维',
+      intro: '负责系统运维工作',
+      createAt: '2021-01-12T17:40:50.000Z',
+      updateAt: '2021-01-14T13:00:10.000Z',
+    },
+    {
+      id: 12,
+      name: '数据分析',
+      intro: '负责数据分析工作',
+      createAt: '2021-01-13T18:50:00.000Z',
+      updateAt: '2021-01-15T14:10:20.000Z',
+    },
+    {
+      id: 13,
+      name: '内容运营',
+      intro: '负责内容运营工作',
+      createAt: '2021-01-14T19:00:10.000Z',
+      updateAt: '2021-01-16T15:20:30.000Z',
+    },
+    {
+      id: 14,
+      name: 'UI设计',
+      intro: '负责UI设计工作',
+      createAt: '2021-01-15T20:10:20.000Z',
+      updateAt: '2021-01-17T16:30:40.000Z',
+    },
+    {
+      id: 15,
+      name: '项目经理',
+      intro: '负责项目管理工作',
+      createAt: '2021-01-16T21:20:30.000Z',
+      updateAt: '2021-01-18T17:40:50.000Z',
     },
   ]
 }
