@@ -2,7 +2,21 @@
   <div class="user">
     <page-search :searchFormConfig="searchFormConfig" />
 
-    <div class="content"></div>
+    <div class="content">
+      <hy-table :listData="userList" :propList="propList">
+        <template #status="scope">
+          <el-button size="small" :type="scope.row.enable ? 'success' : 'danger'" plain>{{
+            scope.row.enable ? '启用' : '禁用'
+          }}</el-button>
+        </template>
+        <template #createAt="scope">
+          <strong>{{ scope.row.createAt }}</strong>
+        </template>
+        <template #updateAt="scope">
+          <strong>{{ scope.row.updateAt }}</strong>
+        </template>
+      </hy-table>
+    </div>
   </div>
 </template>
 
@@ -11,11 +25,12 @@ import { defineComponent, computed } from 'vue'
 import PageSearch from '@/components/page-search'
 import { useStore } from '@/store'
 import { searchFormConfig } from './config/search.config'
-
+import HyTable from '@/base-ui/table'
 export default defineComponent({
   name: 'user',
   components: {
     PageSearch,
+    HyTable,
   },
   setup() {
     const store = useStore()
