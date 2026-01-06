@@ -1,5 +1,5 @@
 export interface ITableColumn {
-  prop: string
+  prop?: string
   label: string
   slotName?: string
   minWidth?: string | number
