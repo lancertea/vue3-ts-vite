@@ -25,7 +25,8 @@ export function mapMenuToRoutes(userMenus: any[]): RouteRecordRaw[] {
         if (route) {
           routes.push(route)
         }
-        if (!firstMenu) {
+        // 只选择有有效 url 的菜单作为 firstMenu
+        if (!firstMenu && menu.url) {
           firstMenu = menu
         }
       }

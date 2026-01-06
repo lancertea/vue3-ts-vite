@@ -37,7 +37,9 @@ router.beforeEach((to) => {
   }
 
   if (to.path === '/main') {
-    return firstMenu.url
+    if (firstMenu?.url) {
+      return firstMenu.url
+    }
   }
 })
 

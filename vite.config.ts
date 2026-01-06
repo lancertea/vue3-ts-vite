@@ -40,4 +40,8 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    host: '127.0.0.1', // 强制使用 IPv4，避免 Cursor 中 IPv6 权限问题
+    port: 5173,
+  },
 })
