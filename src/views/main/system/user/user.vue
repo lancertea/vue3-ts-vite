@@ -1,7 +1,15 @@
 <template>
   <div class="user">
-    <page-search :searchFormConfig="searchFormConfig" />
-    <page-content :contentTableConfig="contentTableConfig" pageName="user"></page-content>
+    <page-search
+      :searchFormConfig="searchFormConfig"
+      @resetBtnClick="handleResetClick"
+      @queryBtnClick="handleQueryClick"
+    />
+    <page-content
+      :contentTableConfig="contentTableConfig"
+      pageName="user"
+      ref="pageContentRef"
+    ></page-content>
   </div>
 </template>
 
@@ -11,6 +19,7 @@ import { PageSearch } from '@/components/page-search'
 import PageContent from '@/components/page-content'
 import { searchFormConfig } from './config/search.config'
 import { contentTableConfig } from './config/content.config'
+import { usePageSearch } from '@/hooks/usePageSearch'
 export default defineComponent({
   name: 'user',
   components: {
@@ -18,9 +27,13 @@ export default defineComponent({
     PageContent,
   },
   setup() {
+    const [pageContentRef, handleResetClick, handleQueryClick] = usePageSearch()
     return {
       searchFormConfig,
       contentTableConfig,
+      pageContentRef,
+      handleResetClick,
+      handleQueryClick,
     }
   },
 })
