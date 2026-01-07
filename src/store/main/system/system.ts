@@ -40,6 +40,11 @@ const systemModule: Module<ISystemState, IRootState> = {
         // }
       }
     },
+    pageListCount(state) {
+      return (pageName: string) => {
+        return (state as any)[`${pageName}Count`]
+      }
+    },
   },
   actions: {
     async getPageListAction({ commit }, payload: any) {

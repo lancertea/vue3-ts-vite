@@ -24,7 +24,7 @@
         align="center"
         width="80"
       ></el-table-column>
-      <template v-for="(propItem, index) in propList" :key="propItem.prop || index">
+      <template v-for="propItem in propList" :key="propItem.prop">
         <el-table-column v-bind="propItem" align="center">
           <template #default="scope">
             <slot :name="propItem.slotName" :row="scope.row">
@@ -36,16 +36,16 @@
     </el-table>
     <div class="footer">
       <slot name="footer">
-        <!-- <el-pagination
+        <el-pagination
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
-          :current-page="currentPages"
-          :page-sizes="[100, 200, 300, 400]"
-          :page-size="100"
+          :current-page="pageInfo.currentPage + 1"
+          :page-sizes="[10, 20, 30, 50]"
+          :page-size="pageInfo.pageSize"
           layout="total, sizes, prev, pager, next, jumper"
-          :total="400"
+          :total="listCount"
         >
-        </el-pagination> -->
+        </el-pagination>
       </slot>
     </div>
   </div>
@@ -66,6 +66,15 @@ export default defineComponent({
       type: Array,
       required: true,
     },
+    listCount: {
+      type: Number,
+      required: true,
+    },
+    pageInfo: {
+      type: Object,
+      required: true,
+      default: () => ({ currentPage: 0, pageSize: 10 }),
+    },
     propList: {
       type: Array as PropType<ITableColumn[]>,
       required: true,
@@ -79,12 +88,19 @@ export default defineComponent({
       default: false,
     },
   },
-  emits: ['selectionChange'],
+  emits: ['selectionChange', 'update:pageInfo'],
   setup(props, { emit }) {
     const handleSelectionChange = (value: any) => {
       emit('selectionChange', value)
     }
-    return { handleSelectionChange }
+    const handleSizeChange = (size: number) => {
+      emit('update:pageInfo', { ...props.pageInfo, pageSize: size })
+    }
+    const handleCurrentChange = (currentPage: number) => {
+      // Element Plus pagination 从 1 开始，需要转换为从 0 开始
+      emit('update:pageInfo', { ...props.pageInfo, currentPage: currentPage - 1 })
+    }
+    return { handleSelectionChange, handleSizeChange, handleCurrentChange }
   },
 })
 </script>
@@ -105,9 +121,103 @@ export default defineComponent({
   }
 }
 .footer {
-  margin-top: 15px;
+  margin-top: 20px;
+  padding: 20px 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  background-color: #fafafa;
+  border-radius: 4px;
+
   .el-pagination {
-    text-align: right;
+    :deep(.el-pagination__total) {
+      font-weight: 400;
+      color: #606266;
+      margin-right: 20px;
+      font-size: 14px;
+    }
+
+    :deep(.el-pagination__sizes) {
+      margin-right: 20px;
+      .el-select {
+        .el-input__inner {
+          border-radius: 4px;
+          border: 1px solid #dcdfe6;
+          transition: all 0.3s;
+          &:hover {
+            border-color: #c0c4cc;
+          }
+          &:focus {
+            border-color: #409eff;
+          }
+        }
+      }
+    }
+
+    :deep(.btn-prev),
+    :deep(.btn-next) {
+      border-radius: 4px;
+      margin: 0 2px;
+      min-width: 32px;
+      height: 32px;
+      line-height: 32px;
+      border: 1px solid #dcdfe6;
+      background-color: #fff;
+      transition: all 0.3s;
+      &:hover:not(.disabled) {
+        color: #409eff;
+        border-color: #409eff;
+      }
+      &.disabled {
+        color: #c0c4cc;
+        cursor: not-allowed;
+      }
+    }
+
+    :deep(.el-pager) {
+      li {
+        border-radius: 4px;
+        margin: 0 2px;
+        min-width: 32px;
+        height: 32px;
+        line-height: 32px;
+        border: 1px solid #dcdfe6;
+        background-color: #fff;
+        transition: all 0.3s;
+        &:hover:not(.is-active) {
+          color: #409eff;
+          border-color: #409eff;
+        }
+        &.is-active {
+          background-color: #409eff;
+          border-color: #409eff;
+          color: #fff;
+          font-weight: 500;
+        }
+      }
+    }
+
+    :deep(.el-pagination__jump) {
+      margin-left: 20px;
+      color: #606266;
+      font-size: 14px;
+      .el-input {
+        .el-input__inner {
+          border-radius: 4px;
+          width: 50px;
+          height: 32px;
+          text-align: center;
+          border: 1px solid #dcdfe6;
+          transition: all 0.3s;
+          &:hover {
+            border-color: #c0c4cc;
+          }
+          &:focus {
+            border-color: #409eff;
+          }
+        }
+      }
+    }
   }
 }
 </style>
