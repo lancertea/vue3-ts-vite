@@ -1,3 +1,4 @@
 import PageSearch from './src/page-search.vue'
+import PageSearch1 from './src/page-search1.vue'
 
-export default PageSearch
+export { PageSearch, PageSearch1 }

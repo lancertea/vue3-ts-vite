@@ -8,7 +8,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
-import PageSearch from '@/components/page-search'
+import { PageSearch } from '@/components/page-search'
 import PageContent from '@/components/page-content'
 
 import { searchFormConfig } from './config/search.config'
