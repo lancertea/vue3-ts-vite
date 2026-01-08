@@ -6,6 +6,12 @@
       v-bind="contentTableConfig"
       v-model:pageInfo="pageInfo"
     >
+      <!-- 1.header中的插槽 -->
+      <template #headerHandler>
+        <el-button v-if="isCreate" type="primary" size="medium"
+          >新建{{ contentTableConfig.title }}</el-button
+        >
+      </template>
       <!-- 透传所有从父组件传递的插槽到 hy-table -->
       <template v-for="(_, slotName) in $slots" :key="slotName" #[slotName]="scope">
         <slot :name="slotName" v-bind="scope"></slot>
@@ -42,8 +48,8 @@
         <!-- handler 默认插槽 -->
         <template v-else-if="item.slotName === 'handler'">
           <div class="handle-btns">
-            <el-button size="mini" type="text">编辑</el-button>
-            <el-button size="mini" type="text">删除</el-button>
+            <el-button v-if="isUpdate" size="mini" type="text">编辑</el-button>
+            <el-button v-if="isDelete" size="mini" type="text">删除</el-button>
           </div>
         </template>
         <!-- 其他自定义插槽，显示原始值 -->
@@ -64,7 +70,7 @@ import { useStore } from '@/store'
 import HyTable from '@/base-ui/table'
 import type { IContentTableConfig } from '../types'
 import { formatUtcString } from '@/utils/date-format'
-
+import { usePermission } from '@/hooks/usePermission'
 export default defineComponent({
   name: 'pageContent',
   components: {
@@ -83,6 +89,12 @@ export default defineComponent({
   setup(props) {
     const store = useStore()
     const slots = useSlots()
+
+    // 0.获取操作的权限
+    const isCreate = usePermission(props.pageName, 'create')
+    const isUpdate = usePermission(props.pageName, 'update')
+    const isDelete = usePermission(props.pageName, 'delete')
+    const isQuery = usePermission(props.pageName, 'query')
 
     // 1.双向绑定pageInfo
     const pageInfo = ref({ currentPage: 0, pageSize: 10 })
@@ -124,6 +136,10 @@ export default defineComponent({
       formatUtcString,
       getPageData,
       defaultSlotNames,
+      isCreate,
+      isUpdate,
+      isDelete,
+      isQuery,
     }
   },
 })

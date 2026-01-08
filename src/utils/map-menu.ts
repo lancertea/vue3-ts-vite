@@ -60,4 +60,20 @@ export function pathMapToMenu(
   }
 }
 
+export function mapMenuToPermissions(userMenus: any[]): string[] {
+  const permissions: string[] = []
+  const _recursiveGetPermissions = (menus: any[]) => {
+    for (const menu of menus) {
+      if (menu.type === 1 || menu.type === 2) {
+        _recursiveGetPermissions(menu?.children ?? [])
+      }
+      if (menu.type === 3) {
+        permissions.push(menu.permission)
+      }
+    }
+  }
+  _recursiveGetPermissions(userMenus)
+  return permissions
+}
+
 export { firstMenu }

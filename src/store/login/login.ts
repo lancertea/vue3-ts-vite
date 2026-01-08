@@ -10,7 +10,7 @@ import type { IAccount } from '@/service/login/types'
 import type { ILoginState } from './types'
 import type { IRootState } from '../types'
 import router from '@/router'
-import { mapMenuToRoutes } from '@/utils/map-menu'
+import { mapMenuToRoutes, mapMenuToPermissions } from '@/utils/map-menu'
 const loginModule: Module<ILoginState, IRootState> = {
   namespaced: true,
   state() {
@@ -18,6 +18,7 @@ const loginModule: Module<ILoginState, IRootState> = {
       token: '',
       userInfo: {},
       userMenus: [],
+      permissions: [],
     }
   },
   getters: {},
@@ -36,6 +37,10 @@ const loginModule: Module<ILoginState, IRootState> = {
       routes.forEach((route) => {
         router.addRoute('main', route)
       })
+
+      // 获取用户按钮的权限
+      const permissions = mapMenuToPermissions(userMenus)
+      state.permissions = permissions
     },
   },
   actions: {
