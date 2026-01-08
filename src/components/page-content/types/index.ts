@@ -5,4 +5,11 @@ export interface IContentTableConfig {
   propList: ITableColumn[]
   showIndexColumn?: boolean
   showSelectColumn?: boolean
+  childrenProps?: {
+    rowKey?: string
+    treeProp?: {
+      children?: string
+    }
+  }
+  showFooter?: boolean
 }

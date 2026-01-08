@@ -10,7 +10,14 @@
         </div>
       </slot>
     </div>
-    <el-table :data="listData" border style="width: 100%" @selection-change="handleSelectionChange">
+    <el-table
+      :data="listData"
+      border
+      style="width: 100%"
+      @selection-change="handleSelectionChange"
+      :row-key="childrenProps?.rowKey || 'id'"
+      :tree-props="childrenProps?.treeProp"
+    >
       <el-table-column
         v-if="showSelectColumn"
         type="selection"
@@ -34,7 +41,7 @@
         </el-table-column>
       </template>
     </el-table>
-    <div class="footer">
+    <div v-if="showFooter" class="footer">
       <slot name="footer">
         <el-pagination
           @size-change="handleSizeChange"
@@ -86,6 +93,14 @@ export default defineComponent({
     showIndexColumn: {
       type: Boolean,
       default: false,
+    },
+    childrenProps: {
+      type: Object,
+      default: () => ({}),
+    },
+    showFooter: {
+      type: Boolean,
+      default: true,
     },
   },
   emits: ['selectionChange', 'update:pageInfo'],

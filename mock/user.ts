@@ -148,6 +148,39 @@ export default [
       })
     },
   },
+  // menu list (page list data)
+  {
+    url: '/api/menu/list',
+    timeout: 1000,
+    method: 'post',
+    response: ({ body }) => {
+      const { offset = 0, size = 10, name, type, url } = body || {}
+      const allMenus = createMenuPageList()
+
+      // 过滤数据
+      let filteredMenus = allMenus
+      if (name) {
+        filteredMenus = filteredMenus.filter((menu) => menu.name.includes(name))
+      }
+      if (type !== undefined && type !== null && type !== '') {
+        filteredMenus = filteredMenus.filter((menu) => menu.type === type)
+      }
+      if (url) {
+        filteredMenus = filteredMenus.filter((menu) => menu.url && menu.url.includes(url))
+      }
+
+      // 分页
+      const totalCount = filteredMenus.length
+      const start = offset
+      const end = offset + size
+      const list = filteredMenus.slice(start, end)
+
+      return resultSuccess({
+        list,
+        totalCount,
+      })
+    },
+  },
   // todo ...
 ] as any
 
@@ -716,6 +749,204 @@ function createGoodsPageList() {
       categoryId: 5,
       createAt: '2021-06-25T12:55:45.000Z',
       updateAt: '2021-06-27T15:05:00.000Z',
+    },
+  ]
+}
+
+function createMenuPageList() {
+  return [
+    {
+      id: 38,
+      name: '系统总览',
+      type: 1,
+      url: '/main/analysis',
+      icon: 'el-icon-monitor',
+      sort: 1,
+      createAt: '2021-04-19T14:11:02.000Z',
+      updateAt: '2021-04-30T13:54:49.000Z',
+      children: [
+        {
+          id: 39,
+          url: '/main/analysis/overview',
+          name: '核心技术',
+          sort: 106,
+          type: 2,
+          children: null,
+          parentId: 38,
+          createAt: '2021-01-02T18:09:11.000Z',
+          updateAt: '2021-04-27T23:40:03.000Z',
+        },
+      ],
+    },
+    {
+      id: 1,
+      name: '系统管理',
+      type: 1,
+      url: '/main/system',
+      icon: 'el-icon-setting',
+      sort: 2,
+      createAt: '2021-01-01T10:00:00.000Z',
+      updateAt: '2021-01-01T10:00:00.000Z',
+      children: [
+        {
+          id: 2,
+          url: '/main/system/user',
+          name: '用户管理',
+          sort: 100,
+          type: 2,
+          children: null,
+          parentId: 1,
+          createAt: '2021-01-02T10:01:52.000Z',
+          updateAt: '2021-01-02T10:01:52.000Z',
+        },
+        {
+          id: 3,
+          url: '/main/system/role',
+          name: '角色管理',
+          sort: 101,
+          type: 2,
+          children: null,
+          parentId: 1,
+          createAt: '2021-01-03T10:01:52.000Z',
+          updateAt: '2021-01-03T10:01:52.000Z',
+        },
+        {
+          id: 4,
+          url: '/main/system/menu',
+          name: '菜单管理',
+          sort: 102,
+          type: 2,
+          children: null,
+          parentId: 1,
+          createAt: '2021-01-04T10:01:52.000Z',
+          updateAt: '2021-01-04T10:01:52.000Z',
+        },
+        {
+          id: 5,
+          url: '/main/system/department',
+          name: '部门管理',
+          sort: 103,
+          type: 2,
+          children: null,
+          parentId: 1,
+          createAt: '2021-01-05T10:01:52.000Z',
+          updateAt: '2021-01-05T10:01:52.000Z',
+        },
+      ],
+    },
+    {
+      id: 6,
+      name: '商品中心',
+      type: 1,
+      url: '/main/product',
+      icon: 'el-icon-goods',
+      sort: 3,
+      createAt: '2021-01-06T10:00:00.000Z',
+      updateAt: '2021-01-06T10:00:00.000Z',
+      children: [
+        {
+          id: 7,
+          url: '/main/product/goods',
+          name: '商品信息',
+          sort: 104,
+          type: 2,
+          children: null,
+          parentId: 6,
+          createAt: '2021-01-07T10:01:52.000Z',
+          updateAt: '2021-01-07T10:01:52.000Z',
+        },
+        {
+          id: 8,
+          url: '/main/product/category',
+          name: '商品类别',
+          sort: 105,
+          type: 2,
+          children: null,
+          parentId: 6,
+          createAt: '2021-01-08T10:01:52.000Z',
+          updateAt: '2021-01-08T10:01:52.000Z',
+        },
+      ],
+    },
+    {
+      id: 9,
+      name: '随便聊聊',
+      type: 1,
+      url: '/main/story',
+      icon: 'el-icon-chat-line-round',
+      sort: 4,
+      createAt: '2021-01-09T10:00:00.000Z',
+      updateAt: '2021-01-09T10:00:00.000Z',
+      children: [
+        {
+          id: 10,
+          url: '/main/story/chat',
+          name: '你的故事',
+          sort: 108,
+          type: 2,
+          children: null,
+          parentId: 9,
+          createAt: '2021-01-10T10:01:52.000Z',
+          updateAt: '2021-01-10T10:01:52.000Z',
+        },
+      ],
+    },
+    {
+      id: 11,
+      name: '系统总览',
+      type: 1,
+      url: '/main/analysis',
+      icon: 'el-icon-data-line',
+      sort: 5,
+      createAt: '2021-01-11T10:00:00.000Z',
+      updateAt: '2021-01-11T10:00:00.000Z',
+      children: [
+        {
+          id: 12,
+          url: '/main/analysis/dashboard',
+          name: '数据统计',
+          sort: 109,
+          type: 2,
+          children: null,
+          parentId: 11,
+          createAt: '2021-01-12T10:01:52.000Z',
+          updateAt: '2021-01-12T10:01:52.000Z',
+        },
+      ],
+    },
+    {
+      id: 13,
+      name: '权限管理',
+      type: 1,
+      url: '/main/permission',
+      icon: 'el-icon-lock',
+      sort: 6,
+      createAt: '2021-01-13T10:00:00.000Z',
+      updateAt: '2021-01-13T10:00:00.000Z',
+      children: [
+        {
+          id: 14,
+          url: '/main/permission/role',
+          name: '角色权限',
+          sort: 110,
+          type: 2,
+          children: null,
+          parentId: 13,
+          createAt: '2021-01-14T10:01:52.000Z',
+          updateAt: '2021-01-14T10:01:52.000Z',
+        },
+        {
+          id: 15,
+          url: '/main/permission/user',
+          name: '用户权限',
+          sort: 111,
+          type: 2,
+          children: null,
+          parentId: 13,
+          createAt: '2021-01-15T10:01:52.000Z',
+          updateAt: '2021-01-15T10:01:52.000Z',
+        },
+      ],
     },
   ]
 }
