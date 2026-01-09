@@ -8,7 +8,7 @@
     >
       <!-- 1.header中的插槽 -->
       <template #headerHandler>
-        <el-button v-if="isCreate" type="primary" size="medium"
+        <el-button v-if="isCreate" type="primary" size="default" @click="handleNewClick"
           >新建{{ contentTableConfig.title }}</el-button
         >
       </template>
@@ -21,20 +21,8 @@
       <template v-for="item in defaultSlotNames" :key="item.slotName" #[item.slotName]="scope">
         <!-- status 默认插槽 -->
         <template v-if="item.slotName === 'status'">
-          <el-button
-            size="small"
-            :type="
-              (scope.row.enable !== undefined ? scope.row.enable : scope.row.status)
-                ? 'success'
-                : 'danger'
-            "
-            plain
-          >
-            {{
-              (scope.row.enable !== undefined ? scope.row.enable : scope.row.status)
-                ? '启用'
-                : '禁用'
-            }}
+          <el-button size="small" :type="getStatusType(scope.row)" plain>
+            {{ getStatusText(scope.row) }}
           </el-button>
         </template>
         <!-- createAt 默认插槽 -->
@@ -48,8 +36,16 @@
         <!-- handler 默认插槽 -->
         <template v-else-if="item.slotName === 'handler'">
           <div class="handle-btns">
-            <el-button v-if="isUpdate" size="mini" type="text">编辑</el-button>
-            <el-button v-if="isDelete" size="mini" type="text">删除</el-button>
+            <el-button v-if="isUpdate" size="small" type="text" @click="handleEditClick(scope.row)"
+              >编辑</el-button
+            >
+            <el-button
+              v-if="isDelete"
+              size="small"
+              type="text"
+              @click="handleDeleteClick(scope.row)"
+              >删除</el-button
+            >
           </div>
         </template>
         <!-- 其他自定义插槽，显示原始值 -->
@@ -86,7 +82,8 @@ export default defineComponent({
       required: true,
     },
   },
-  setup(props) {
+  emits: ['newBtnClick', 'editBtnClick'],
+  setup(props, { emit }) {
     const store = useStore()
     const slots = useSlots()
 
@@ -96,9 +93,26 @@ export default defineComponent({
     const isDelete = usePermission(props.pageName, 'delete')
     const isQuery = usePermission(props.pageName, 'query')
 
+    // 获取状态按钮类型
+    const getStatusType = (row: any): string => {
+      const value = row.enable !== undefined ? row.enable : row.status
+      if (value === true || value === 1 || value === '1') {
+        return 'success'
+      }
+      return 'danger'
+    }
+
+    // 获取状态按钮文本
+    const getStatusText = (row: any): string => {
+      const value = row.enable !== undefined ? row.enable : row.status
+      if (value === true || value === 1 || value === '1') {
+        return '启用'
+      }
+      return '禁用'
+    }
+
     // 1.双向绑定pageInfo
     const pageInfo = ref({ currentPage: 0, pageSize: 10 })
-    watch(pageInfo, () => getPageData())
     // 2.发送网络请求
     const getPageData = (queryInfo: any = {}) => {
       store.dispatch('system/getPageListAction', {
@@ -110,6 +124,7 @@ export default defineComponent({
         },
       })
     }
+    watch(pageInfo, () => getPageData())
     getPageData()
     const dataList = computed(() => store.getters[`system/pageListData`](props.pageName))
     const dataCount = computed(() => store.getters[`system/pageListCount`](props.pageName))
@@ -129,6 +144,22 @@ export default defineComponent({
       return slotNames.value.filter((item) => !slots[item.slotName])
     })
 
+    // 5.删除/编辑/新建操作
+    const handleDeleteClick = (item: any) => {
+      console.log(item)
+      store.dispatch('system/deletePageDataAction', {
+        pageName: props.pageName,
+        id: item.id,
+      })
+    }
+
+    const handleNewClick = () => {
+      emit('newBtnClick')
+    }
+    const handleEditClick = (item: any) => {
+      emit('editBtnClick', item)
+    }
+
     return {
       dataList,
       dataCount,
@@ -140,6 +171,11 @@ export default defineComponent({
       isUpdate,
       isDelete,
       isQuery,
+      handleDeleteClick,
+      handleNewClick,
+      handleEditClick,
+      getStatusType,
+      getStatusText,
     }
   },
 })

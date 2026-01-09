@@ -3,7 +3,7 @@
     <page-content :contentTableConfig="contentTableConfig" pageName="menu" ref="pageContentRef">
       <!-- 1.header中的插槽 -->
       <template #headerHandler>
-        <el-button type="primary" size="medium">新建菜单</el-button>
+        <el-button type="primary" size="default">新建菜单</el-button>
       </template>
       <!-- 2.列中的插槽 -->
       <template #type="scope">

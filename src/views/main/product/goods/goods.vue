@@ -3,7 +3,7 @@
     <page-content :contentTableConfig="contentTableConfig" pageName="goods" ref="pageContentRef">
       <!-- 1.header中的插槽 -->
       <template #headerHandler>
-        <el-button type="primary" size="medium">新建商品</el-button>
+        <el-button type="primary" size="default">新建商品</el-button>
       </template>
       <!-- 2.列中的插槽 -->
       <template #oldPrice="scope">
@@ -33,8 +33,8 @@
       </template>
       <template #handler>
         <div class="handle-btns">
-          <el-button size="mini" type="text">编辑</el-button>
-          <el-button size="mini" type="text">删除</el-button>
+          <el-button size="small" type="link">编辑</el-button>
+          <el-button size="small" type="link">删除</el-button>
         </div>
       </template> -->
     </page-content>
