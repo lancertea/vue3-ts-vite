@@ -66,14 +66,41 @@ export default [
       return resultSuccess(createUserInfo())
     },
   },
-  // user menu
+  // user menu (根据角色ID返回该角色的菜单列表)
   {
     url: '/api/role/:id/menu',
     timeout: 1000,
     method: 'get',
-    response: () => {
-      // 统一返回菜单，包装在 resultSuccess 中保持一致性
-      return resultSuccess(createUserMenus())
+    response: ({ url }) => {
+      const id = url.split('/').pop()
+      if (!id) {
+        return resultError('Invalid role ID')
+      }
+      // 根据角色ID查找角色信息
+      const role = roleListData.find((r) => r.id === Number(id))
+      if (!role) {
+        return resultError('Role not found')
+      }
+      // 如果角色有 menuList，根据 menuList 过滤菜单
+      if (role.menuList && Array.isArray(role.menuList) && role.menuList.length > 0) {
+        const allMenus = createMenuPageList()
+        // 递归过滤菜单，只返回 menuList 中包含的菜单
+        const filterMenus = (menus: any[]): any[] => {
+          return menus
+            .filter((menu) => role.menuList.includes(menu.id))
+            .map((menu) => {
+              const filteredMenu = { ...menu }
+              if (menu.children && Array.isArray(menu.children)) {
+                filteredMenu.children = filterMenus(menu.children)
+              }
+              return filteredMenu
+            })
+        }
+        const filteredMenus = filterMenus(allMenus)
+        return resultSuccess(filteredMenus)
+      }
+      // 如果没有 menuList，返回空数组
+      return resultSuccess([])
     },
   },
   // user list (page list data)
@@ -870,6 +897,7 @@ function createRolePageList() {
       id: 1,
       name: '超级管理员',
       intro: '所有权限',
+      menuList: [38, 39, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], // 所有菜单
       createAt: '2021-01-02T10:01:52.000Z',
       updateAt: '2021-01-02T10:01:52.000Z',
     },
@@ -877,6 +905,7 @@ function createRolePageList() {
       id: 2,
       name: '运营',
       intro: '负责日常运营工作',
+      menuList: [38, 39, 6, 7, 8, 9, 10, 11, 12], // 系统总览、商品中心、随便聊聊
       createAt: '2021-01-03T08:15:20.000Z',
       updateAt: '2021-01-05T14:30:10.000Z',
     },
@@ -884,6 +913,7 @@ function createRolePageList() {
       id: 3,
       name: '人事',
       intro: '负责人事管理工作',
+      menuList: [1, 2, 5], // 系统管理 -> 用户管理、部门管理
       createAt: '2021-01-04T09:20:30.000Z',
       updateAt: '2021-01-06T16:45:25.000Z',
     },
@@ -891,6 +921,7 @@ function createRolePageList() {
       id: 4,
       name: '财务',
       intro: '负责财务相关工作',
+      menuList: [38, 39, 11, 12], // 系统总览、数据统计
       createAt: '2021-01-05T10:30:40.000Z',
       updateAt: '2021-01-07T11:20:15.000Z',
     },
@@ -898,6 +929,7 @@ function createRolePageList() {
       id: 5,
       name: '技术',
       intro: '负责技术开发工作',
+      menuList: [1, 2, 3, 4, 5, 6, 7, 8, 11, 12], // 系统管理、商品中心、数据统计
       createAt: '2021-01-06T11:40:50.000Z',
       updateAt: '2021-01-08T13:10:30.000Z',
     },
@@ -905,6 +937,7 @@ function createRolePageList() {
       id: 6,
       name: '销售',
       intro: '负责销售业务工作',
+      menuList: [6, 7, 8, 9, 10, 11, 12], // 商品中心、随便聊聊、数据统计
       createAt: '2021-01-07T12:50:00.000Z',
       updateAt: '2021-01-09T15:30:45.000Z',
     },
@@ -912,6 +945,7 @@ function createRolePageList() {
       id: 7,
       name: '客服',
       intro: '负责客户服务工作',
+      menuList: [6, 7, 8, 9, 10], // 商品中心、随便聊聊
       createAt: '2021-01-08T13:00:10.000Z',
       updateAt: '2021-01-10T09:15:20.000Z',
     },
@@ -919,6 +953,7 @@ function createRolePageList() {
       id: 8,
       name: '市场',
       intro: '负责市场推广工作',
+      menuList: [6, 7, 8, 9, 10, 11, 12], // 商品中心、随便聊聊、数据统计
       createAt: '2021-01-09T14:10:20.000Z',
       updateAt: '2021-01-11T10:25:35.000Z',
     },
@@ -926,6 +961,7 @@ function createRolePageList() {
       id: 9,
       name: '产品',
       intro: '负责产品设计工作',
+      menuList: [6, 7, 8, 11, 12], // 商品中心、数据统计
       createAt: '2021-01-10T15:20:30.000Z',
       updateAt: '2021-01-12T11:40:50.000Z',
     },
@@ -933,6 +969,7 @@ function createRolePageList() {
       id: 10,
       name: '测试',
       intro: '负责测试工作',
+      menuList: [6, 7, 8, 11, 12], // 商品中心、数据统计
       createAt: '2021-01-11T16:30:40.000Z',
       updateAt: '2021-01-13T12:50:00.000Z',
     },
@@ -940,6 +977,7 @@ function createRolePageList() {
       id: 11,
       name: '运维',
       intro: '负责系统运维工作',
+      menuList: [1, 2, 3, 4, 5, 11, 12, 13, 14, 15], // 系统管理、数据统计、权限管理
       createAt: '2021-01-12T17:40:50.000Z',
       updateAt: '2021-01-14T13:00:10.000Z',
     },
@@ -947,6 +985,7 @@ function createRolePageList() {
       id: 12,
       name: '数据分析',
       intro: '负责数据分析工作',
+      menuList: [38, 39, 11, 12], // 系统总览、数据统计
       createAt: '2021-01-13T18:50:00.000Z',
       updateAt: '2021-01-15T14:10:20.000Z',
     },
@@ -954,6 +993,7 @@ function createRolePageList() {
       id: 13,
       name: '内容运营',
       intro: '负责内容运营工作',
+      menuList: [6, 7, 8, 9, 10], // 商品中心、随便聊聊
       createAt: '2021-01-14T19:00:10.000Z',
       updateAt: '2021-01-16T15:20:30.000Z',
     },
@@ -961,6 +1001,7 @@ function createRolePageList() {
       id: 14,
       name: 'UI设计',
       intro: '负责UI设计工作',
+      menuList: [6, 7, 8], // 商品中心
       createAt: '2021-01-15T20:10:20.000Z',
       updateAt: '2021-01-17T16:30:40.000Z',
     },
@@ -968,6 +1009,7 @@ function createRolePageList() {
       id: 15,
       name: '项目经理',
       intro: '负责项目管理工作',
+      menuList: [38, 39, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12], // 系统总览、系统管理、商品中心、数据统计
       createAt: '2021-01-16T21:20:30.000Z',
       updateAt: '2021-01-18T17:40:50.000Z',
     },
@@ -1417,6 +1459,8 @@ function createMenuPageList() {
   ]
 }
 
+// 保留此函数以备将来使用，目前由 /api/role/:id/menu 接口根据角色的 menuList 动态生成菜单
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function createUserMenus() {
   return [
     {

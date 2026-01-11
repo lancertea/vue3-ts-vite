@@ -12,6 +12,7 @@
       pageName="role"
       :modalConfig="modalConfig"
       :defaultInfo="defaultInfo"
+      :otherInfo="otherInfo"
     >
       <div class="menu-tree">
         <el-tree
@@ -20,6 +21,7 @@
           show-checkbox
           node-key="id"
           :props="{ children: 'children', label: 'name' }"
+          @check="handleCheckChange"
         >
         </el-tree>
       </div>
@@ -28,7 +30,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, computed } from 'vue'
+import { defineComponent, computed, ref } from 'vue'
 import { useStore } from '@/store'
 import { PageSearch } from '@/components/page-search'
 import PageContent from '@/components/page-content'
@@ -46,12 +48,20 @@ export default defineComponent({
     PageModal,
   },
   setup() {
+    const otherInfo = ref({})
     const store = useStore()
     const menus = computed(() => store.state.entireMenu)
     const [pageModalRef, defaultInfo, handleNewClick, handleEditClick] = usePageModal(
       () => {},
       () => {},
     )
+    const handleCheckChange = (data1: any, data2: any) => {
+      const checkedKeys = data2.checkedKeys
+      const halfCheckedKeys = data2.halfCheckedKeys
+      const menuList = [...checkedKeys, ...halfCheckedKeys]
+      otherInfo.value = { menuList }
+      console.log(otherInfo.value)
+    }
     return {
       searchFormConfig,
       contentTableConfig,
@@ -61,6 +71,8 @@ export default defineComponent({
       defaultInfo,
       handleNewClick,
       handleEditClick,
+      otherInfo,
+      handleCheckChange,
     }
   },
 })
