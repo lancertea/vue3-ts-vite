@@ -1,5 +1,34 @@
 import { resultError, resultSuccess } from './utils/_util'
 
+// 可修改的数据存储
+let userListData: any[] = []
+let roleListData: any[] = []
+let goodsListData: any[] = []
+let menuListData: any[] = []
+let departmentListData: any[] = []
+
+// 初始化数据存储
+function initDataStore() {
+  if (userListData.length === 0) {
+    userListData = createUserPageList()
+  }
+  if (roleListData.length === 0) {
+    roleListData = createRolePageList()
+  }
+  if (goodsListData.length === 0) {
+    goodsListData = createGoodsPageList()
+  }
+  if (menuListData.length === 0) {
+    menuListData = createMenuPageList()
+  }
+  if (departmentListData.length === 0) {
+    departmentListData = createDepartmentPageList()
+  }
+}
+
+// 初始化数据
+initDataStore()
+
 /**
  * 模拟后台接口
  */
@@ -54,7 +83,7 @@ export default [
     method: 'post',
     response: ({ body }) => {
       const { offset = 0, size = 10, name, cellphone, realname, enable } = body || {}
-      const allUsers = createUserPageList()
+      const allUsers = userListData
 
       // 过滤数据
       let filteredUsers = allUsers
@@ -92,7 +121,7 @@ export default [
     method: 'post',
     response: ({ body }) => {
       const { offset = 0, size = 10, name, intro } = body || {}
-      const allRoles = createRolePageList()
+      const allRoles = roleListData
 
       // 过滤数据
       let filteredRoles = allRoles
@@ -155,7 +184,7 @@ export default [
     method: 'post',
     response: ({ body }) => {
       const { offset = 0, size = 10, name, type, url } = body || {}
-      const allMenus = createMenuPageList()
+      const allMenus = menuListData
 
       // 过滤数据
       let filteredMenus = allMenus
@@ -181,7 +210,359 @@ export default [
       })
     },
   },
-  // todo ...
+  // department list (page list data)
+  {
+    url: '/api/department/list',
+    timeout: 1000,
+    method: 'post',
+    response: ({ body }) => {
+      const { offset = 0, size = 10, name, leader, parentId } = body || {}
+      const allDepartments = departmentListData
+
+      // 过滤数据
+      let filteredDepartments = allDepartments
+      if (name) {
+        filteredDepartments = filteredDepartments.filter((dept) => dept.name.includes(name))
+      }
+      if (leader) {
+        filteredDepartments = filteredDepartments.filter((dept) => dept.leader?.includes(leader))
+      }
+      if (parentId !== undefined && parentId !== null && parentId !== '') {
+        filteredDepartments = filteredDepartments.filter((dept) => dept.parentId === parentId)
+      }
+
+      // 分页
+      const totalCount = filteredDepartments.length
+      const start = offset
+      const end = offset + size
+      const list = filteredDepartments.slice(start, end)
+
+      return resultSuccess({
+        list,
+        totalCount,
+      })
+    },
+  },
+  // delete user
+  {
+    url: '/api/user/:id',
+    timeout: 1000,
+    method: 'delete',
+    response: ({ url }) => {
+      const id = url.split('/').pop()
+      if (!id) {
+        return resultError('Invalid ID')
+      }
+      // 真正删除数据
+      const index = userListData.findIndex((item) => item.id === Number(id))
+      if (index !== -1) {
+        userListData.splice(index, 1)
+      }
+      return resultSuccess({ message: '删除成功' })
+    },
+  },
+  // create user
+  {
+    url: '/api/user',
+    timeout: 1000,
+    method: 'post',
+    response: ({ body }) => {
+      // 真正创建数据
+      const newUser = {
+        ...body,
+        id: Date.now(), // 生成新ID
+        createAt: new Date().toISOString(),
+        updateAt: new Date().toISOString(),
+      }
+      userListData.push(newUser)
+      return resultSuccess(newUser)
+    },
+  },
+  // edit user
+  {
+    url: '/api/user/:id',
+    timeout: 1000,
+    method: 'patch',
+    response: ({ url, body }) => {
+      const id = url.split('/').pop()
+      if (!id) {
+        return resultError('Invalid ID')
+      }
+      // 真正更新数据
+      const index = userListData.findIndex((item) => item.id === Number(id))
+      if (index === -1) {
+        return resultError('User not found')
+      }
+      const updatedUser = {
+        ...userListData[index],
+        ...body,
+        id: Number(id),
+        updateAt: new Date().toISOString(),
+      }
+      userListData[index] = updatedUser
+      return resultSuccess(updatedUser)
+    },
+  },
+  // delete role
+  {
+    url: '/api/role/:id',
+    timeout: 1000,
+    method: 'delete',
+    response: ({ url }) => {
+      const id = url.split('/').pop()
+      if (!id) {
+        return resultError('Invalid ID')
+      }
+      const index = roleListData.findIndex((item) => item.id === Number(id))
+      if (index !== -1) {
+        roleListData.splice(index, 1)
+      }
+      return resultSuccess({ message: '删除成功' })
+    },
+  },
+  // create role
+  {
+    url: '/api/role',
+    timeout: 1000,
+    method: 'post',
+    response: ({ body }) => {
+      const newRole = {
+        ...body,
+        id: Date.now(),
+        createAt: new Date().toISOString(),
+        updateAt: new Date().toISOString(),
+      }
+      roleListData.push(newRole)
+      return resultSuccess(newRole)
+    },
+  },
+  // edit role
+  {
+    url: '/api/role/:id',
+    timeout: 1000,
+    method: 'patch',
+    response: ({ url, body }) => {
+      const id = url.split('/').pop()
+      if (!id) {
+        return resultError('Invalid ID')
+      }
+      const index = roleListData.findIndex((item) => item.id === Number(id))
+      if (index === -1) {
+        return resultError('Role not found')
+      }
+      const updatedRole = {
+        ...roleListData[index],
+        ...body,
+        id: Number(id),
+        updateAt: new Date().toISOString(),
+      }
+      roleListData[index] = updatedRole
+      return resultSuccess(updatedRole)
+    },
+  },
+  // delete goods
+  {
+    url: '/api/goods/:id',
+    timeout: 1000,
+    method: 'delete',
+    response: ({ url }) => {
+      const id = url.split('/').pop()
+      if (!id) {
+        return resultError('Invalid ID')
+      }
+      const index = goodsListData.findIndex((item) => item.id === Number(id))
+      if (index !== -1) {
+        goodsListData.splice(index, 1)
+      }
+      return resultSuccess({ message: '删除成功' })
+    },
+  },
+  // create goods
+  {
+    url: '/api/goods',
+    timeout: 1000,
+    method: 'post',
+    response: ({ body }) => {
+      const newGoods = {
+        ...body,
+        id: Date.now(),
+        createAt: new Date().toISOString(),
+        updateAt: new Date().toISOString(),
+      }
+      goodsListData.push(newGoods)
+      return resultSuccess(newGoods)
+    },
+  },
+  // edit goods
+  {
+    url: '/api/goods/:id',
+    timeout: 1000,
+    method: 'patch',
+    response: ({ url, body }) => {
+      const id = url.split('/').pop()
+      if (!id) {
+        return resultError('Invalid ID')
+      }
+      const index = goodsListData.findIndex((item) => item.id === Number(id))
+      if (index === -1) {
+        return resultError('Goods not found')
+      }
+      const updatedGoods = {
+        ...goodsListData[index],
+        ...body,
+        id: Number(id),
+        updateAt: new Date().toISOString(),
+      }
+      goodsListData[index] = updatedGoods
+      return resultSuccess(updatedGoods)
+    },
+  },
+  // delete menu
+  {
+    url: '/api/menu/:id',
+    timeout: 1000,
+    method: 'delete',
+    response: ({ url }) => {
+      const id = url.split('/').pop()
+      if (!id) {
+        return resultError('Invalid ID')
+      }
+      // 递归删除菜单及其子菜单
+      const removeMenu = (menuId: number) => {
+        const index = menuListData.findIndex((item) => item.id === menuId)
+        if (index !== -1) {
+          const menu = menuListData[index]
+          // 如果有子菜单，先递归删除子菜单
+          if (menu.children && Array.isArray(menu.children)) {
+            menu.children.forEach((child: any) => {
+              removeMenu(child.id)
+            })
+          }
+          menuListData.splice(index, 1)
+        }
+        // 同时删除所有 parentId 匹配的子菜单
+        const children = menuListData.filter((item) => item.parentId === menuId)
+        children.forEach((child) => {
+          removeMenu(child.id)
+        })
+      }
+      removeMenu(Number(id))
+      return resultSuccess({ message: '删除成功' })
+    },
+  },
+  // create menu
+  {
+    url: '/api/menu',
+    timeout: 1000,
+    method: 'post',
+    response: ({ body }) => {
+      const newMenu = {
+        ...body,
+        id: Date.now(),
+        createAt: new Date().toISOString(),
+        updateAt: new Date().toISOString(),
+      }
+      menuListData.push(newMenu)
+      return resultSuccess(newMenu)
+    },
+  },
+  // edit menu
+  {
+    url: '/api/menu/:id',
+    timeout: 1000,
+    method: 'patch',
+    response: ({ url, body }) => {
+      const id = url.split('/').pop()
+      if (!id) {
+        return resultError('Invalid ID')
+      }
+      const index = menuListData.findIndex((item) => item.id === Number(id))
+      if (index === -1) {
+        return resultError('Menu not found')
+      }
+      const updatedMenu = {
+        ...menuListData[index],
+        ...body,
+        id: Number(id),
+        updateAt: new Date().toISOString(),
+      }
+      menuListData[index] = updatedMenu
+      return resultSuccess(updatedMenu)
+    },
+  },
+  // delete department
+  {
+    url: '/api/department/:id',
+    timeout: 1000,
+    method: 'delete',
+    response: ({ url }) => {
+      const id = url.split('/').pop()
+      if (!id) {
+        return resultError('Invalid ID')
+      }
+      // 递归删除部门及其子部门
+      const removeDepartment = (deptId: number) => {
+        const index = departmentListData.findIndex((item) => item.id === deptId)
+        if (index !== -1) {
+          const dept = departmentListData[index]
+          // 如果有子部门，先递归删除子部门
+          if (dept.children && Array.isArray(dept.children)) {
+            dept.children.forEach((child: any) => {
+              removeDepartment(child.id)
+            })
+          }
+          departmentListData.splice(index, 1)
+        }
+        // 同时删除所有 parentId 匹配的子部门
+        const children = departmentListData.filter((item) => item.parentId === deptId)
+        children.forEach((child) => {
+          removeDepartment(child.id)
+        })
+      }
+      removeDepartment(Number(id))
+      return resultSuccess({ message: '删除成功' })
+    },
+  },
+  // create department
+  {
+    url: '/api/department',
+    timeout: 1000,
+    method: 'post',
+    response: ({ body }) => {
+      const newDepartment = {
+        ...body,
+        id: Date.now(),
+        createAt: new Date().toISOString(),
+        updateAt: new Date().toISOString(),
+      }
+      departmentListData.push(newDepartment)
+      return resultSuccess(newDepartment)
+    },
+  },
+  // edit department
+  {
+    url: '/api/department/:id',
+    timeout: 1000,
+    method: 'patch',
+    response: ({ url, body }) => {
+      const id = url.split('/').pop()
+      if (!id) {
+        return resultError('Invalid ID')
+      }
+      const index = departmentListData.findIndex((item) => item.id === Number(id))
+      if (index === -1) {
+        return resultError('Department not found')
+      }
+      const updatedDepartment = {
+        ...departmentListData[index],
+        ...body,
+        id: Number(id),
+        updateAt: new Date().toISOString(),
+      }
+      departmentListData[index] = updatedDepartment
+      return resultSuccess(updatedDepartment)
+    },
+  },
 ] as any
 
 function createFakeUserList() {
@@ -394,6 +775,91 @@ function createUserPageList() {
       roleId: 3,
       createAt: '2021-09-01T16:00:00.000Z',
       updateAt: '2021-09-02T17:20:30.000Z',
+    },
+  ]
+}
+
+function createDepartmentPageList() {
+  return [
+    {
+      id: 1,
+      name: '总裁办',
+      parentId: null,
+      leader: 'lancer-m',
+      createAt: '2021-01-02T10:03:09.000Z',
+      updateAt: '2021-01-05T08:25:46.000Z',
+    },
+    {
+      id: 2,
+      name: '技术部',
+      parentId: 1,
+      leader: 'tech-leader',
+      createAt: '2021-01-03T09:15:20.000Z',
+      updateAt: '2021-01-06T10:30:15.000Z',
+    },
+    {
+      id: 3,
+      name: '运营部',
+      parentId: 1,
+      leader: 'ops-leader',
+      createAt: '2021-01-04T08:20:30.000Z',
+      updateAt: '2021-01-07T11:45:25.000Z',
+    },
+    {
+      id: 4,
+      name: '人事部',
+      parentId: 1,
+      leader: 'hr-leader',
+      createAt: '2021-01-05T10:25:40.000Z',
+      updateAt: '2021-01-08T14:20:30.000Z',
+    },
+    {
+      id: 5,
+      name: '财务部',
+      parentId: 1,
+      leader: 'finance-leader',
+      createAt: '2021-01-06T11:30:50.000Z',
+      updateAt: '2021-01-09T15:35:40.000Z',
+    },
+    {
+      id: 6,
+      name: '市场部',
+      parentId: 1,
+      leader: 'market-leader',
+      createAt: '2021-01-07T12:35:00.000Z',
+      updateAt: '2021-01-10T16:40:50.000Z',
+    },
+    {
+      id: 7,
+      name: '前端组',
+      parentId: 2,
+      leader: 'frontend-leader',
+      createAt: '2021-01-08T13:40:10.000Z',
+      updateAt: '2021-01-11T17:45:00.000Z',
+    },
+    {
+      id: 8,
+      name: '后端组',
+      parentId: 2,
+      leader: 'backend-leader',
+      createAt: '2021-01-09T14:45:20.000Z',
+      updateAt: '2021-01-12T18:50:10.000Z',
+    },
+    {
+      id: 9,
+      name: '测试组',
+      parentId: 2,
+      leader: 'test-leader',
+      createAt: '2021-01-10T15:50:30.000Z',
+      updateAt: '2021-01-13T19:55:20.000Z',
+    },
+    {
+      id: 10,
+      name: '产品组',
+      parentId: 2,
+      leader: 'product-leader',
+      createAt: '2021-01-11T16:55:40.000Z',
+      updateAt: '2021-01-14T20:00:30.000Z',
     },
   ]
 }

@@ -15,14 +15,15 @@
     <page-modal
       ref="pageModalRef"
       pageName="user"
-      :modalConfig="modalConfig"
+      :modalConfig="modalConfigRef"
       :defaultInfo="defaultInfo"
     ></page-modal>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, computed } from 'vue'
+import { useStore } from '@/store'
 import { PageSearch } from '@/components/page-search'
 import PageContent from '@/components/page-content'
 import PageModal from '@/components/page-modal'
@@ -49,6 +50,20 @@ export default defineComponent({
       const passwordItem = modalConfig.formItems.find((item) => item.field === 'password')
       passwordItem!.isHidden = true
     }
+
+    // 2.动态添加部门和角色列表
+    const store = useStore()
+    const modalConfigRef = computed(() => {
+      const departmentItem = modalConfig.formItems.find((item) => item.field === 'departmentId')
+      departmentItem!.options = store.state.entireDepartment.map((item) => {
+        return { title: item.name, value: item.id }
+      })
+      const roleItem = modalConfig.formItems.find((item) => item.field === 'roleId')
+      roleItem!.options = store.state.entireRole.map((item) => {
+        return { title: item.name, value: item.id }
+      })
+      return modalConfig
+    })
     const [pageModalRef, defaultInfo, handleNewClick, handleEditClick] = usePageModal(
       newCallback,
       editCallback,
@@ -56,7 +71,7 @@ export default defineComponent({
     return {
       searchFormConfig,
       contentTableConfig,
-      modalConfig,
+      modalConfigRef,
       pageContentRef,
       pageModalRef,
       defaultInfo,
