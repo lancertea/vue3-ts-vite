@@ -1,11 +1,12 @@
 import { ref, type Ref } from 'vue'
 import PageModal from '@/components/page-modal'
 
-type CallbackFn = () => void
+type NewCallbackFn = () => void
+type EditCallbackFn = (item: any) => void
 
 export function usePageModal(
-  newCb?: CallbackFn,
-  editCb?: CallbackFn,
+  newCb?: NewCallbackFn,
+  editCb?: EditCallbackFn,
 ): [
   Ref<InstanceType<typeof PageModal> | undefined>,
   Ref<Record<string, any>>,
@@ -26,7 +27,7 @@ export function usePageModal(
     if (pageModalRef.value) {
       pageModalRef.value.dialogVisible = true
     }
-    editCb?.()
+    editCb?.(item)
   }
   return [pageModalRef, defaultInfo, handleNewData, handleEditData]
 }
