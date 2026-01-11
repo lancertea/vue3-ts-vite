@@ -18,7 +18,15 @@
           :src="scope.row.imgUrl"
           :preview-src-list="[scope.row.imgUrl]"
           fit="cover"
-        ></el-image>
+          preview-teleported
+          lazy
+        >
+          <template #error>
+            <div class="image-slot">
+              <el-icon><PictureIcon /></el-icon>
+            </div>
+          </template>
+        </el-image>
       </template>
       <template #status="scope">
         <el-button size="small" :type="scope.row.status ? 'success' : 'danger'" plain>{{
@@ -43,6 +51,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { Picture as PictureIcon } from '@element-plus/icons-vue'
 import PageContent from '@/components/page-content'
 import { contentTableConfig } from './config/content.config'
 import { formatUtcString } from '@/utils/date-format'
@@ -51,6 +60,7 @@ export default defineComponent({
   name: 'goods',
   components: {
     PageContent,
+    PictureIcon,
   },
   setup() {
     return {
@@ -61,4 +71,15 @@ export default defineComponent({
 })
 </script>
 
-<style scoped></style>
+<style scoped>
+.image-slot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  background: #f5f7fa;
+  color: #909399;
+  font-size: 30px;
+}
+</style>
