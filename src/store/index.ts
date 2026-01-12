@@ -2,6 +2,7 @@ import { createStore, Store, useStore as useVuexStore } from 'vuex'
 
 import login from './login/login'
 import system from './main/system/system'
+import analysis from './main/analysis/dashboard'
 import { getPageListData } from '@/service/main/system/system'
 import type { IRootState, IStoreType } from './types'
 
@@ -54,6 +55,7 @@ const store = createStore<IRootState>({
   modules: {
     login,
     system,
+    dashboard: analysis,
   },
 })
 
